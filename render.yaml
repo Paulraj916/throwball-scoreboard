@@ -12,3 +12,11 @@ services:
         fromDatabase:
           name: throwball-db
           property: connectionString
+databases:
+  - name: throwball-db
+    databaseName: throwball_db
+    user: throwball_db_user
+    region: singapore
+    plan: free
+    postgresMajorVersion: "16"
+    ipAllowList: []
