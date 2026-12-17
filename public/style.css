@@ -98,3 +98,10 @@ td b{font-size:17px}
 .rules{font-size:14px;line-height:1.55}.rules li{margin:3px 0}
 summary{cursor:pointer;font-weight:800}
 @media (max-width:360px){.clock{font-size:70px}.pts{font-size:58px}.mname{font-size:21px}}
+
+/* show/hide password */
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:58px}
+.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:48px;height:44px;border-radius:10px;background:transparent;color:#94a3b8;display:grid;place-items:center}
+.pw-eye.on{color:#93c5fd}
+.pw-eye:active{background:#1e293b}
