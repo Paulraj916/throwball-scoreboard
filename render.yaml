@@ -12,7 +12,3 @@ services:
         fromDatabase:
           name: throwball-db
           property: connectionString
-databases:
-  - name: throwball-db
-    region: singapore
-    plan: free
