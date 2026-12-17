@@ -9,6 +9,7 @@
   "license": "MIT",
   "dependencies": {
     "express": "^4.21.2",
+    "pdfkit": "^0.21.0",
     "pg": "^8.13.1"
   },
   "engines": {

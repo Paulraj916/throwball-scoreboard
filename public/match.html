@@ -1,24 +1,38 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Match – Throwball Scoreboard</title><link rel="stylesheet" href="/style.css"></head><body><div class="wrap">
-<div class="top"><a href="/">← Matches</a><span id="status" class="pill busy">Loading…</span></div>
-<h1 id="mname">…</h1>
-<div class="teams"><input id="teamA" type="text" maxlength="60" aria-label="Team A name"><input id="teamB" type="text" maxlength="60" aria-label="Team B name"></div>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070b14">
+<title>Match – Throwball Scoreboard</title><link rel="stylesheet" href="/style.css"></head><body>
+<div class="gate hidden" id="gate"><form class="box" id="gateForm" autocomplete="off">
+  <div class="lk">🔒</div><h2 id="gateTitle">Enter password</h2><div class="mn" id="gateName"></div>
+  <div class="sub" id="gateHint" style="text-align:center"></div>
+  <label for="gatePw">Password</label><input id="gatePw" type="password" maxlength="200" autocomplete="current-password">
+  <div id="gateConfirmBox" class="hidden"><label for="gatePw2">Confirm password</label><input id="gatePw2" type="password" maxlength="200" autocomplete="new-password"></div>
+  <button class="btn block" style="margin-top:14px" type="submit" id="gateBtn">Unlock</button>
+  <div class="msg err" id="gateMsg"></div>
+  <div style="text-align:center;margin-top:8px"><a href="/">← Back to matches</a></div>
+</form></div>
+<div class="wrap" id="app">
+<header class="hdr"><div class="brand"><div class="logo">🏐</div><div><div class="t">Showdown 2026 · Throwball</div><div class="s">Live Scoreboard</div></div></div><span id="status" class="pill busy">Loading…</span></header>
+<div class="top"><a class="back" href="/">← Matches</a><span class="sub">🔒 Password protected</span></div>
+<div class="mname" id="mname">…</div>
+<div class="teams"><div class="tf A"><span class="lab">TEAM A</span><input id="teamA" type="text" maxlength="60" aria-label="Team A name"></div><div class="tf B"><span class="lab">TEAM B</span><input id="teamB" type="text" maxlength="60" aria-label="Team B name"></div></div>
 <div class="tabs" id="tabs"></div>
-<div class="card">
+<div class="card clockcard">
+  <div class="roundtag" id="roundTag">Round 1</div>
   <div class="clock" id="clock">5:00</div>
   <div class="timerbtns"><button class="btn green" id="startBtn">Start</button><button class="btn gray" id="resetBtn">Reset</button></div>
   <div class="banner" id="banner">TIME UP – finish the current rally (it counts)</div>
   <div class="hint" id="hint"></div>
 </div>
-<div class="card"><div style="text-align:center;font-weight:700;margin-bottom:6px" id="roundTitle">Round 1 score</div>
+<div class="card"><div class="scorehead" id="roundTitle">Round 1 score</div>
   <div class="score">
     <div class="team A"><div class="tname" id="nA"></div><div class="pts" id="pA">0</div><button class="plus" id="plusA">+1</button><button class="minus" id="minusA">−1</button></div>
     <div class="team B"><div class="tname" id="nB"></div><div class="pts" id="pB">0</div><button class="plus" id="plusB">+1</button><button class="minus" id="minusB">−1</button></div>
   </div></div>
-<div class="card"><table><thead><tr><th>Team</th><th>R1</th><th>R2</th><th>R3</th><th>Total</th><th>GP</th></tr></thead><tbody id="tot"></tbody></table>
+<div class="card"><h2>Scoreboard</h2><table><thead><tr><th>Team</th><th>R1</th><th>R2</th><th>R3</th><th>Total</th><th>GP</th></tr></thead><tbody id="tot"></tbody></table>
   <div class="win" id="win"></div></div>
-<div class="card"><div class="top"><b>Point history</b><button class="btn gray" style="font-size:15px;padding:8px 12px" id="undoBtn">Undo last</button></div>
+<div class="card"><div class="top"><h2 style="margin:0">Point history</h2><button class="small-btn" id="undoBtn">↩ Undo last</button></div>
   <div class="log" id="log"></div></div>
+<div class="card"><h2>Download report</h2><div class="reports"><button class="btn" id="pdfBtn">⬇ PDF report</button><button class="btn ghost" id="csvBtn">⬇ CSV report</button></div>
+  <div class="sub" style="margin-top:8px">Scores, winner, stopwatches and full point log with IST times.</div><div class="msg" id="repMsg"></div></div>
 <div class="card rules"><details><summary>Rule reminders</summary><ul>
 <li>3 rounds × 5 minutes. 1 point per rally. Round scores are added up.</li>
 <li><b>Round 1:</b> girls-only serve.</li><li><b>Round 2 onwards:</b> boys may serve.</li>

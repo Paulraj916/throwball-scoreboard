@@ -18,20 +18,42 @@ function save(){
   if(saving||!dirty)return; saving=true; clearTimeout(retryTimer); setStatus('busy','Saving…');
   var snap=JSON.stringify(state);
   fetch('/api/matches/'+encodeURIComponent(KEY),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:state}),keepalive:snap.length<60000})
-  .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
-  .then(function(j){rev=j.rev; if(JSON.stringify(state)===snap)dirty=false; persistLocal(); saving=false;
+  .then(function(r){if(r.status===401){saving=false;dirty=true;persistLocal();return r.json().catch(function(){return {}}).then(function(j){showGate(j);setStatus('busy','Locked – unsaved changes kept')});return null}if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+  .then(function(j){if(!j)return;rev=j.rev; if(JSON.stringify(state)===snap)dirty=false; persistLocal(); saving=false;
      if(dirty){save()}else setStatus('ok','Saved ✓')})
   .catch(function(){saving=false;setStatus('bad','Offline – will retry');persistLocal();retryTimer=setTimeout(save,2500)})}
 window.addEventListener('online',function(){if(dirty)save()});
 window.addEventListener('pagehide',function(){if(dirty&&!saving){try{fetch('/api/matches/'+encodeURIComponent(KEY),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:state}),keepalive:true})}catch(e){}}});
 window.addEventListener('beforeunload',function(e){if(dirty){persistLocal();e.preventDefault();e.returnValue=''}});
 
+var locked=false, started=false;
+function showGate(j){locked=true;$('app').style.visibility='hidden';var g=$('gate');g.classList.remove('hidden');
+  var setup=!!(j&&j.needsSetup);$('gateTitle').textContent=setup?'Set a password':'Enter password';
+  $('gateName').textContent=(j&&j.name)||KEY;
+  $('gateHint').textContent=setup?'This match was created before passwords. Set one now (at least 4 characters). It will be needed to open it.':'This match is password protected.';
+  $('gateConfirmBox').className=setup?'':'hidden';$('gateBtn').textContent=setup?'Set password & open':'Unlock';g.dataset.setup=setup?'1':'';
+  setTimeout(function(){try{$('gatePw').focus()}catch(e){}},50)}
+function hideGate(){locked=false;$('gate').classList.add('hidden');$('app').style.visibility=''}
+$('gateForm').addEventListener('submit',function(e){e.preventDefault();var setup=$('gate').dataset.setup==='1';var pw=$('gatePw').value,pw2=$('gatePw2').value;var m=$('gateMsg');m.textContent='';
+  if(setup){if(pw.length<4){m.textContent='Password must be at least 4 characters';return}if(pw!==pw2){m.textContent='Passwords do not match';return}}
+  else if(!pw){m.textContent='Type the password';return}
+  $('gateBtn').disabled=true;
+  fetch('/api/matches/'+encodeURIComponent(KEY)+(setup?'/set-password':'/auth'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw,confirm:pw2})})
+  .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,status:r.status,j:j}})})
+  .then(function(x){$('gateBtn').disabled=false;
+    if(x.ok){$('gatePw').value='';$('gatePw2').value='';hideGate();load(true);return}
+    if(x.status===409&&x.j.needsSetup){showGate({needsSetup:true,name:KEY});return}
+    if(x.status===409){m.textContent=x.j.message||'Password already set';showGate({name:KEY});return}
+    m.textContent=x.j.message||(x.status===401?'Wrong password':'Could not unlock')})
+  .catch(function(){$('gateBtn').disabled=false;m.textContent='Could not reach the server. Check internet and try again.'})});
+
 function load(first){
-  fetch('/api/matches/'+encodeURIComponent(KEY),{cache:'no-store'}).then(function(r){if(r.status===404)throw new Error('404');if(!r.ok)throw new Error('net');return r.json()})
-  .then(function(j){offset=j.now-Date.now(); var loc=readLocal();
+  fetch('/api/matches/'+encodeURIComponent(KEY),{cache:'no-store'}).then(function(r){if(r.status===404)throw new Error('404');if(r.status===401)return r.json().then(function(j){var e=new Error('401');e.info=j;throw e});if(!r.ok)throw new Error('net');return r.json()})
+  .then(function(j){if(locked)hideGate();offset=j.now-Date.now(); var loc=readLocal();
     if(first&&loc&&loc.dirty&&loc.state){state=fixState(loc.state);rev=j.rev;dirty=true;render();save()}
     else if(first||(!dirty&&!saving&&j.rev>rev)){state=fixState(j.state);rev=j.rev;persistLocal();render();if(!dirty)setStatus('ok','Saved ✓')}})
   .catch(function(e){
+    if(e.message==='401'){showGate(e.info);setStatus('busy','Locked');return}
     if(e.message==='404'&&!readLocal()){document.querySelector('.wrap').innerHTML='<h1>Match not found</h1><p><a href="/">← Back to matches</a></p>';return}
     if(first){var loc=readLocal(); if(loc&&loc.state){state=fixState(loc.state);rev=loc.rev||0;dirty=!!loc.dirty;render()} setStatus('bad','Offline – will retry'); setTimeout(function(){load(!state)},3000); if(state&&dirty)retryTimer=setTimeout(save,2500)}
   })}
@@ -91,7 +113,7 @@ function renderClock(){if(!state)return;var c=$('clock'),t=state.timers[cur];c.t
   renderTabs()}
 function render(){if(!state)return;$('mname').textContent=state.name||KEY;document.title=(state.name||KEY)+' – Throwball';
   if(document.activeElement!==$('teamA'))$('teamA').value=state.teamA;if(document.activeElement!==$('teamB'))$('teamB').value=state.teamB;
-  $('nA').textContent=state.teamA;$('nB').textContent=state.teamB;$('hint').textContent=HINT[cur];
+  $('nA').textContent=state.teamA;$('nB').textContent=state.teamB;$('hint').textContent=HINT[cur];$('roundTag').textContent=cur==='gp'?'Golden Point · count up':'Stopwatch · '+LABEL[cur];
   $('roundTitle').textContent=LABEL[cur]+(cur==='gp'?' – first point wins':' score');
   var a=sc(cur,'A'),b=sc(cur,'B');$('pA').textContent=a;$('pB').textContent=b;$('minusA').disabled=a<=0;$('minusB').disabled=b<=0;
   var gw=gpWinner();$('plusA').disabled=$('plusB').disabled=(cur==='gp'&&!!gw);
@@ -107,5 +129,12 @@ function render(){if(!state)return;$('mname').textContent=state.name||KEY;docume
     return '<div class="'+(e.delta<0?'neg':'')+'">'+d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · '+LABEL[e.round]+(e.clock?' ('+e.clock+')':'')+' · '+esc(e.team==='A'?state.teamA:state.teamB)+' <b>'+(e.delta>0?'+1':'−1')+'</b></div>'}).join(''):'<div class="sub">No points yet.</div>';
   $('undoBtn').disabled=!state.log.length;
   renderClock()}
+function download(kind){var m=$('repMsg');m.className='msg';m.textContent='Preparing '+kind.toUpperCase()+'…';
+  if(dirty)save();
+  fetch('/api/matches/'+encodeURIComponent(KEY)+'/report.'+kind,{cache:'no-store'}).then(function(r){if(r.status===401)return r.json().then(function(j){showGate(j);throw new Error('locked')});if(!r.ok)throw new Error('HTTP '+r.status);
+    var cd=r.headers.get('Content-Disposition')||'',mm=/filename="([^"]+)"/.exec(cd);return r.blob().then(function(b){return {b:b,fn:mm?mm[1]:'report.'+kind}})})
+  .then(function(x){var u=URL.createObjectURL(x.b),a=document.createElement('a');a.href=u;a.download=x.fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},4000);m.className='msg ok';m.textContent=x.fn+' downloaded'+(dirty?' (some changes not yet saved – download again after "Saved ✓")':'')})
+  .catch(function(e){if(e.message!=='locked'){m.className='msg err';m.textContent='Download failed. Check internet and try again.'}else m.textContent=''})}
+$('pdfBtn').addEventListener('click',function(){download('pdf')});$('csvBtn').addEventListener('click',function(){download('csv')});
 load(true);
 })();
