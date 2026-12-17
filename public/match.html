@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Match – Throwball Scoreboard</title><link rel="stylesheet" href="/style.css"></head><body><div class="wrap">
+<div class="top"><a href="/">← Matches</a><span id="status" class="pill busy">Loading…</span></div>
+<h1 id="mname">…</h1>
+<div class="teams"><input id="teamA" type="text" maxlength="60" aria-label="Team A name"><input id="teamB" type="text" maxlength="60" aria-label="Team B name"></div>
+<div class="tabs" id="tabs"></div>
+<div class="card">
+  <div class="clock" id="clock">5:00</div>
+  <div class="timerbtns"><button class="btn green" id="startBtn">Start</button><button class="btn gray" id="resetBtn">Reset</button></div>
+  <div class="banner" id="banner">TIME UP – finish the current rally (it counts)</div>
+  <div class="hint" id="hint"></div>
+</div>
+<div class="card"><div style="text-align:center;font-weight:700;margin-bottom:6px" id="roundTitle">Round 1 score</div>
+  <div class="score">
+    <div class="team A"><div class="tname" id="nA"></div><div class="pts" id="pA">0</div><button class="plus" id="plusA">+1</button><button class="minus" id="minusA">−1</button></div>
+    <div class="team B"><div class="tname" id="nB"></div><div class="pts" id="pB">0</div><button class="plus" id="plusB">+1</button><button class="minus" id="minusB">−1</button></div>
+  </div></div>
+<div class="card"><table><thead><tr><th>Team</th><th>R1</th><th>R2</th><th>R3</th><th>Total</th><th>GP</th></tr></thead><tbody id="tot"></tbody></table>
+  <div class="win" id="win"></div></div>
+<div class="card"><div class="top"><b>Point history</b><button class="btn gray" style="font-size:15px;padding:8px 12px" id="undoBtn">Undo last</button></div>
+  <div class="log" id="log"></div></div>
+<div class="card rules"><details><summary>Rule reminders</summary><ul>
+<li>3 rounds × 5 minutes. 1 point per rally. Round scores are added up.</li>
+<li><b>Round 1:</b> girls-only serve.</li><li><b>Round 2 onwards:</b> boys may serve.</li>
+<li><b>Round 3 only:</b> one boy substitution. The player who comes off can't return.</li>
+<li>Ball on the line is <b>IN</b>.</li><li>Rally in progress at time-up is completed and <b>counts</b>.</li>
+<li>Tie after 3 rounds → <b>Golden Point</b>: first point wins.</li></ul></details>
+<div class="sub" style="margin-top:8px">Every tap is saved to the server instantly, with a backup on this phone. Keep this page open during play.</div></div>
+</div><script src="/match.js"></script></body></html>
